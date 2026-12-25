@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prestiano | Fried Chicken and Burgers</title>
+<meta name="claude:search" content="Demo website for Prestiano, a fried chicken and burger restaurant in Beni Mazar, Minya. Visitors browse the menu with prices in EGP and order on WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#fffaf0;--ink:#161b33;--gold:#e9ac1c;--line:#e8dcc0;color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111528;--ink:#f7f0df;--line:#333a5c;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111528;--ink:#f7f0df;--line:#333a5c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cairo,sans-serif}
+header{background:#161b33;color:#fff;text-align:center;padding:40px 16px}
+h1{font:clamp(2.4rem,12vw,4rem)/1.1 Lalezar,sans-serif;color:#e9ac1c;margin:0}
+.wa{display:inline-block;background:#1faa53;color:#08200f;font-weight:700;padding:12px 24px;border-radius:30px;text-decoration:none}
+main{max-width:620px;margin:auto;padding:16px 16px 90px}
+h2{font:1.4rem Lalezar,sans-serif;border-bottom:4px solid var(--gold);padding-bottom:4px;margin:32px 0 4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row b{white-space:nowrap}
+.bar{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+footer{text-align:center;font-size:.85rem;padding:24px 0}
+a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+<h1>PRESTIANO</h1>
+<p>Fried chicken and burgers in Beni Mazar</p>
+<a class="wa" href="https://wa.me/201028044520?text=Hello%20Prestiano%2C%20I%20would%20like%20to%20order">Order on WhatsApp</a>
+</header>
+<main>
+<div id="menu"></div>
+<h2>Find us</h2>
+<p>10th of Ramadan Street, next to El Asher Cafe, Beni Mazar, Minya</p>
+<p>Delivery: <a href="tel:01031793778">01031793778</a>, <a href="tel:01132177168">01132177168</a></p>
+<footer>Demo preview. Want this website? WhatsApp 01146119428</footer>
+</main>
+<div class="bar"><a class="wa" href="https://wa.me/201028044520?text=Hello%20Prestiano%2C%20I%20would%20like%20to%20order">Order on WhatsApp</a></div>
+<script>
+const sides='Served with rice, fries, garlic dip, coleslaw and bread';
+const menu=[
+['Broast meals',sides,'2 pieces, Snack Box:120|3 pieces, Dinner Box:175|5 pieces, Premium:290|10 pieces, Royal:560|12 pieces, Royal Family:665|15 pieces, Super Royal Family:830'],
+['Crispy meals',sides,'3 pieces:125|5 pieces:200|10 pieces:380|15 pieces:550'],
+['Beef burgers','','Classic burger:95|Cheeseburger:105|Double cheeseburger:150|PST Big burger:110|Pineapple burger:110'],
+['Chicken sandwiches','','Classic chicken:95|Double crunchy:175|Buffalo chicken:110'],
+['Syrian','','Syrian shawarma:80|Arabic shawarma meal:110|Shawarma fatta:120|Syrian fries:25|Syrian fries with cheese:35'],
+['Crepes','','Fries:50|Crispy chicken:95|Zinger:95|Shawarma:100|Shish:100|Fajita:100|Chicken mix:110|Cheese mix:95|Burger:95'],
+['Rizo','Served with PST sauce','Crispy rizo:90|Zinger rizo:90|Shawarma rizo:95|Shish rizo:95|Fajita rizo:95'],
+['Extras','','Fries:20|Basmati rice:30|PST chicken sauce:20|PST meat sauce:20|Garlic dip:15|Coleslaw:15|Extra mozzarella:15|Ranch or cheddar sauce:20']];
+document.getElementById('menu').innerHTML=menu.map(([t,n,l])=>`<h2>${t}</h2>${n?`<p>${n}</p>`:''}`+l.split('|').map(x=>{const[a,p]=x.split(':');return `<div class="row"><span>${a}</span><b>${p} EGP</b></div>`}).join('')).join('');
+</script>
+</body>
+</html>
