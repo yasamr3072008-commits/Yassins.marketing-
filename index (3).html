@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tulip Bouquet — Diamond Art</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden}
+#app{height:100%;max-width:min(100vw,56.25vh);margin:auto;display:flex;flex-direction:column;background:#070504;cursor:pointer}
+canvas{width:100%;height:62%;display:block}
+#tag{font:13px ui-monospace,Menlo,Consolas,monospace;color:#ddd;padding:6px 7%;background:#060505}
+#code{flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:0 4% 14px;font:9.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:#b9b4b0;-webkit-mask-image:linear-gradient(transparent,#000 35%);mask-image:linear-gradient(transparent,#000 35%)}
+#code div{display:flex;gap:10px;white-space:pre-wrap;flex-shrink:0}
+#app{position:relative}
+#snd{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff3;border-radius:20px;padding:7px 13px;font:12px system-ui}
+#code i{color:#5d5855;font-style:normal;width:24px;text-align:right;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+<canvas id="c"></canvas>
+<button id="snd" aria-label="Sound">🔇 Tap for sound</button>
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+<div id="tag">fofttyy <span style="color:#ff5c83">♥</span></div>
+<div id="code"></div>
+</div>
+<script id="main">
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const GW = 176, GH = 196, S = 5;
+cv.width = GW * S; cv.height = GH * S;
+let seed = 7;
+const rnd = (a = 0, b = 1) => a + (b - a) * ((seed = seed * 16807 % 2147483647) / 2147483647);
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * Math.max(0, Math.min(1, t)));
+const P = [];
+function add(x, y, z, col, order, from) {
+  const k = 0.9 + rnd() * 0.2;
+  const [sx, sy, sz, turn] = from || [x + rnd(-40, 40), y + rnd(20, 60), z, 1];
+  P.push({ x, y, z, col: col.map(v => Math.min(255, v * k)), order, sx, sy, sz, turn });
+}
+
+/* wrapping paper: a cone, low at the front, high at the back */
+function paper(scale, lift, order) {
+  for (let i = 0; i < 300; i++) {
+    const a = i / 300 * 6.2832, front = Math.max(0, Math.cos(a)), side = Math.abs(Math.sin(a));
+    const top = 40 - 62 * Math.pow(front, 1.6) + 9 * Math.pow(side, 3) + lift;
+    for (let y = -44; y <= top; y += 0.9) {
+      const t = (y + 44) / 90;
+      const r = (9 + 46 * Math.pow(t, 0.95)) * scale;
+      const fold = Math.sin(a * 9 + t * 3);
+      const edge = y > top - 2.2;
+      let c = mix([112, 78, 46], [196, 160, 112], 0.5 + 0.35 * fold + 0.25 * Math.sin(a - 0.8));
+      if (edge) c = [224, 196, 150];
+      add(Math.sin(a) * r, y, Math.cos(a) * r * 0.62, c, t * 1.3, [0, -80, 0, 2.5]);
+    }
+  }
+  /* gathered tail under the ribbon */
+  for (let i = 0; i < 130; i++) {
+    const a = i / 130 * 6.2832;
+    for (let y = -74; y < -44; y += 0.9) {
+      const t = (-44 - y) / 30, r = 9 + 9 * Math.sin(t * 1.9);
+      add(Math.sin(a) * r, y, Math.cos(a) * r * 0.7,
+        mix([108, 76, 46], [192, 156, 108], 0.5 + 0.4 * Math.sin(a * 8) + 0.2 * Math.sin(a - 0.8)), t * 0.3, [0, -80, 0, 2.5]);
+    }
+  }
+}
+paper(1, 0, 0);
+
+/* tulip heads */
+const heads = [
+  [0,70,-14],[-22,60,-8],[23,61,-10],[-37,42,-2],[37,44,-4],[-9,49,4],[13,47,2],
+  [-27,30,13],[27,31,12],[-2,27,20],[-15,15,27],[17,14,26]
+];
+heads.forEach(([hx, hy, hz], n) => {
+  const order = 2.3 + (heads.length - 1 - n) * 0.3;
+  const lean = hx / 190;
+  for (let p = 0; p < 6; p++) {
+    const outer = p % 2 === 0, base = p / 6 * 6.2832 + n * 0.7;
+    for (let s = 0; s <= 1; s += 0.035) {
+      for (let u = -1; u <= 1; u += 0.07) {
+        const width = Math.sin(Math.PI * (0.16 + 0.78 * s));
+        const ang = base + u * 0.78 * width;
+        const r = (outer ? 11.8 : 10.4) * Math.pow(Math.sin(Math.PI * (0.06 + 0.76 * s)), 0.7);
+        const y = hy - 12 + s * 25 - (outer ? 0 : -1) - u * u * s * s * 6;
+        let c = mix([150, 28, 58], [226, 78, 108], s * 1.5);
+        c = mix(c, [247, 170, 176], (Math.abs(u) - 0.5) * 1.6 + (s - 0.75) * 1.4);
+        c = mix(c, [120, 20, 45], 0.45 - 0.55 * Math.cos(ang - 0.6));
+        if (Math.abs(u) > 0.86 || s > 0.94) c = mix(c, outer ? [255, 196, 198] : [112, 18, 42], 0.6);
+        if (s < 0.14) c = mix(c, [96, 30, 40], 0.6);
+        c = c.map(v => v * (n % 2 ? 0.92 : 1.05));
+        add(hx + Math.sin(ang) * r + lean * s * 14, y, hz + Math.cos(ang) * r, c, order + s * 0.5 + p * 0.03, [hx, hy - 14, hz, 3.5]);
+      }
+    }
+  }
+  /* stem */
+  for (let t = 0; t <= 1; t += 0.006) {
+    const x = hx * t, y = -40 + (hy - 52 + 40) * t + 40 * t * t * 0, z = hz * t;
+    for (let w = -1; w <= 1; w++)
+      add(x + w, -40 + (hy + 28) * t, z, w < 0 ? [96, 140, 62] : [44, 88, 42], 1 + t * 1.1, [0, -44, 0, 0]);
+  }
+});
+
+/* leaves and little sprigs */
+for (let l = 0; l < 16; l++) {
+  const ex = -38 + l * 5 + rnd(-4, 4), ey = rnd(10, 44), ez = rnd(-4, 22);
+  for (let t = 0; t <= 1; t += 0.022) {
+    const w = Math.sin(Math.PI * t) * 5;
+    for (let j = -w; j <= w; j += 0.8)
+      add(ex * t + j, -38 + (ey + 38) * t, ez * t + Math.abs(j) * 0.4,
+        mix([30, 66, 34], [112, 156, 70], 0.5 - j / 9 + t * 0.2), 1.5 + t, [0, -40, 0, 1.5]);
+  }
+}
+for (let i = 0; i < 260; i++) {
+  const a = rnd(-1.3, 1.3), h = rnd(30, 84);
+  add(Math.sin(a) * rnd(20, 46), h, rnd(-16, 8), rnd() < 0.5 ? [220, 214, 150] : [128, 156, 72], 6 + rnd(0, 0.6));
+}
+
+/* ribbon and bow */
+const RIB = [214, 92, 112], RIBD = [142, 46, 66];
+for (let i = 0; i < 260; i++) {
+  const a = i / 260 * 6.2832;
+  for (let y = -48; y < -41; y += 0.9) add(Math.sin(a) * 12.5, y, Math.cos(a) * 9.5, y > -44 ? RIB : RIBD, 6.2 + i / 500, [0, -45, 0, 4]);
+}
+function band(path, width, order) {
+  for (let t = 0; t <= 1; t += 0.008) {
+    const [x, y, z] = path(t), [x2, y2] = path(t + 0.01);
+    const d = Math.hypot(x2 - x, y2 - y) || 1, nx = -(y2 - y) / d, ny = (x2 - x) / d;
+    for (let w = -width; w <= width; w += 0.8)
+      add(x + nx * w, y + ny * w, z, Math.abs(w) > width - 1 ? RIBD : mix(RIB, [240, 150, 160], 0.4 - w / width / 2), order + t * 0.9, [0, -45, 16, 0]);
+  }
+}
+for (const s of [-1, 1]) {
+  band(t => [s * 24 * Math.sin(Math.PI * t), -45 + 9 * Math.sin(2 * Math.PI * t) + 5 * Math.sin(Math.PI * t), 16], 2.6, 6.6);
+  band(t => [s * (3 + 20 * t), -46 - 36 * t + 4 * Math.sin(3 * t), 17], 2.6, 7.3);
+}
+for (let i = 0; i < 120; i++) add(rnd(-4, 4), rnd(-49, -41), 19, RIB, 6.5);
+
+/* falling petals and dust */
+const fall = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd(), v: rnd(0.025, 0.07), p: rnd(0, 6.28), s: rnd() < 0.25 ? 2 : 1 }));
+
+const zb = new Float32Array(GW * GH), cb = new Int32Array(GW * GH);
+const ease = t => 1 - Math.pow(1 - t, 3);
+function bead(x, y, size, r, g, b) {
+  ctx.fillStyle = `rgb(${r},${g},${b})`;
+  ctx.fillRect(x, y, size, size);
+  ctx.fillStyle = 'rgba(255,255,255,.3)';
+  ctx.fillRect(x + 1, y + 1, size / 3, size / 3);
+  ctx.fillStyle = 'rgba(0,0,0,.3)';
+  ctx.fillRect(x + size - 1, y, 1, size);
+  ctx.fillRect(x, y + size - 1, size, 1);
+}
+let start = null;
+function draw(now) {
+  if (start === null) start = now;
+  const T = (now - start) / 1000;
+  const bg = ctx.createRadialGradient(cv.width / 2, cv.height * 0.42, 40, cv.width / 2, cv.height * 0.45, cv.height * 0.75);
+  bg.addColorStop(0, '#2e1d10'); bg.addColorStop(0.55, '#120b08'); bg.addColorStop(1, '#050404');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height);
+  /* light beams from the top left */
+  for (const [a, w] of [[0.5, 0.09], [0.72, 0.05], [0.9, 0.07]]) {
+    ctx.fillStyle = `rgba(255,205,140,${0.045 + 0.012 * Math.sin(T + a * 9)})`;
+    ctx.beginPath(); ctx.moveTo(-60, -60);
+    ctx.lineTo(Math.cos(a) * 1400, Math.sin(a) * 1400);
+    ctx.lineTo(Math.cos(a + w) * 1400, Math.sin(a + w) * 1400);
+    ctx.fill();
+  }
+
+  zb.fill(-1e9); cb.fill(-1);
+  const yaw = Math.sin(T * 0.55) * 0.32, cs = Math.cos(yaw), sn = Math.sin(yaw);
+  const zoom = 1 - 0.15 * (1 - ease(Math.min(1, T / 8)));
+  for (const q of P) {
+    let k = (T - q.order) / 0.9;
+    if (k <= 0) continue;
+    k = ease(Math.min(1, k));
+    const j = 1 - k, ang = j * q.turn, ca = Math.cos(ang), sa = Math.sin(ang);
+    const dx = (q.x - q.sx) * k, dz = (q.z - q.sz) * k;
+    const x = q.sx + dx * ca + dz * sa, z = q.sz + dz * ca - dx * sa;
+    const y = q.sy + (q.y - q.sy) * k;
+    const X = x * cs + z * sn, Z = z * cs - x * sn;
+    const f = 340 / (340 - Z) * 0.95 * zoom;
+    const gx = Math.round(GW / 2 + X * f), gy = Math.round(GH * 0.5 - (y - Z * 0.12) * f);
+    if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
+    const i = gy * GW + gx;
+    if (Z <= zb[i]) continue;
+    zb[i] = Z;
+    const l = 0.82 + Z / 220;
+    cb[i] = (Math.min(255, q.col[0] * l) << 16) | (Math.min(255, q.col[1] * l) << 8) | Math.min(255, q.col[2] * l);
+  }
+  for (let i = 0; i < cb.length; i++) {
+    const c = cb[i];
+    if (c < 0) continue;
+    bead((i % GW) * S, (i / GW | 0) * S, S, c >> 16, (c >> 8) & 255, c & 255);
+    if ((i * 7919 % 997) < 14 && Math.sin(T * 3 + i) > 0.96) {
+      ctx.fillStyle = '#fff6f0'; ctx.fillRect((i % GW) * S + 1, (i / GW | 0) * S + 1, 3, 3);
+    }
+  }
+  /* sparkles around each tulip as it opens */
+  heads.forEach(([hx, hy, hz], n) => {
+    const t = (T - (2.9 + (heads.length - 1 - n) * 0.3)) / 0.8;
+    if (t <= 0 || t >= 1) return;
+    const X = hx * cs + hz * sn, Z = hz * cs - hx * sn, f = 340 / (340 - Z) * 0.95 * zoom;
+    const px = (GW / 2 + X * f) * S, py = (GH * 0.5 - (hy - Z * 0.12) * f) * S;
+    ctx.fillStyle = `rgba(255,232,215,${1 - t})`;
+    for (let i = 0; i < 10; i++) {
+      const a = i * 0.628 + n, d = 20 + 75 * ease(t);
+      ctx.fillRect(px + Math.cos(a) * d, py + Math.sin(a) * d, 5, 5);
+    }
+  });
+  for (const p of fall) {
+    const x = ((p.x + 0.04 * Math.sin(T + p.p)) * cv.width) | 0;
+    const y = (((p.y + T * p.v) % 1) * cv.height) | 0;
+    bead(x, y, S * p.s, 188, 92, 98);
+    if (p.s > 1) bead(x + S * 2, y + S, S, 214, 130, 128);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* typing code panel: shows this page's own source */
+const src = document.getElementById('main').textContent.split('\n').filter(l => l.trim());
+const box = document.getElementById('code');
+let line = 0, col = 0, row = null;
+for (; line < 14; line++) {
+  const d = document.createElement('div');
+  d.innerHTML = '<i></i><span></span>';
+  d.firstChild.textContent = line + 1;
+  d.lastChild.textContent = src[line];
+  box.appendChild(d);
+}
+line--; row = box.lastChild; col = 999;
+setInterval(() => {
+  if (!row || col >= src[line % src.length].length) {
+    if (row) line++;
+    col = 0;
+    row = document.createElement('div');
+    row.innerHTML = '<i></i><span></span>';
+    row.firstChild.textContent = line % src.length + 1;
+    box.appendChild(row);
+    if (box.children.length > 30) box.firstChild.remove();
+  }
+  col += 4;
+  row.lastChild.textContent = src[line % src.length].slice(0, col) + '▍';
+  if (col >= src[line % src.length].length) row.lastChild.textContent = src[line % src.length];
+}, 30);
+document.getElementById('app').onclick = () => { start = null; };
+
+/* sound: plays music.mp3 if it is uploaded, otherwise a soft built-in tune */
+const music = document.getElementById('music'), btn = document.getElementById('snd');
+let on = false, ac = null, timer = null, step = 0;
+const notes = [523.25, 659.25, 783.99, 987.77, 880, 783.99, 659.25, 587.33];
+function tune() {
+  if (timer || !on) return;
+  timer = setInterval(() => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.frequency.value = notes[step++ % notes.length];
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+    o.connect(g).connect(ac.destination);
+    o.start(t); o.stop(t + 1.5);
+  }, 420);
+}
+btn.onclick = e => {
+  e.stopPropagation();
+  on = !on;
+  btn.textContent = on ? '🔊 Sound on' : '🔇 Tap for sound';
+  clearInterval(timer); timer = null;
+  if (!on) { music.pause(); return; }
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+  start = null;
+  music.currentTime = 0;
+  music.play().catch(tune);
+};
+</script>
+</body>
+</html>
