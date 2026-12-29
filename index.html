@@ -3,171 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Heart</title>
+  <title>Pixel Tulip Bouquet</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
+      background: #070709;
+      display: grid;
+      place-items: center;
       overflow: hidden;
-      background: radial-gradient(circle at center, #2b060d 0%, #090306 55%, #020102 100%);
-      font-family: system-ui, -apple-system, sans-serif;
     }
-    #scene {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    #center-name {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%) scale(0.7);
-      color: #fff5f7;
-      font-size: clamp(2rem, 6vw, 4.2rem);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-shadow:
-        0 0 18px rgba(255, 45, 85, 0.95),
-        0 0 42px rgba(255, 20, 60, 0.65);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 1.1s ease, transform 1.2s cubic-bezier(.22,1,.36,1);
-      z-index: 2;
-      user-select: none;
-    }
-    #center-name.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
+    canvas {
+      width: min(96vw, 540px);
+      height: min(92vh, 860px);
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
     }
   </style>
 </head>
 <body>
-  <canvas id="scene"></canvas>
-  <div id="center-name">فريده</div>
+  <canvas id="c" width="108" height="172"></canvas>
+  <script>
+    const canvas = document.getElementById("c");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
 
-  <script type="module">
-    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+    // مصفوفة بيكسل للتجميع التدريجي
+    const pixels = [];
+    const sparkles = Array.from({ length: 42 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() < 0.7 ? 1 : 2,
+      vy: 0.15 + Math.random() * 0.35,
+      a: 0.2 + Math.random() * 0.8
+    }));
 
-    // إعدادات سريعة للتعديل
-    const CONFIG = {
-      name: "فريده",
-      phrase: "I love you",
-      count: 260,
-      accentHex: "#ff2e55",
-      introDuration: 2.2 // ثواني التجميع من كرة إلى قلب
-    };
-
-    const nameEl = document.getElementById("center-name");
-    nameEl.textContent = CONFIG.name;
-
-    const canvas = document.getElementById("scene");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 0, 22);
-
-    function createTextTexture(text, color) {
-      const c = document.createElement("canvas");
-      c.width = 256;
-      c.height = 64;
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
-      ctx.font = "700 30px Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.shadowColor = color;
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = "#ffe6ec";
-      ctx.fillText(text, c.width / 2, c.height / 2);
-      const tex = new THREE.CanvasTexture(c);
-      tex.needsUpdate = true;
-      return tex;
+    function put(x, y, color, layer) {
+      const ix = Math.round(x), iy = Math.round(y);
+      if (ix >= 0 && ix < W && iy >= 0 && iy < H) {
+        pixels.push({ x: ix, y: iy, color, layer });
+      }
     }
 
-    function heartPoint(t, scale = 0.42) {
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y =
-        13 * Math.cos(t) -
-        5 * Math.cos(2 * t) -
-        2 * Math.cos(3 * t) -
-        Math.cos(4 * t);
-      return new THREE.Vector3(x * scale, y * scale, 0);
+    // 1) السيقان والأوراق الخضراء
+    const stems = [50, 54, 58, 46, 62];
+    stems.forEach((sx, idx) => {
+      for (let y = 78; y > 28 - (idx % 2) * 5; y--) {
+        const curve = Math.sin((y - 30) * 0.08) * (idx - 2) * 1.4;
+        const shade = y % 3 === 0 ? "#2f6b3a" : "#3f8a4b";
+        put(sx + curve, y, shade, 1);
+        put(sx + curve + 1, y, "#24542d", 1);
+      }
+    });
+
+    // 2) ورق التغليف (Kraft Paper) + شريط وردي
+    for (let y = 74; y <= 146; y++) {
+      const t = (y - 74) / 72;
+      const halfW = 10 + t * 24;
+      const cx = W / 2;
+      for (let x = cx - halfW; x <= cx + halfW; x++) {
+        const edge = Math.abs(x - cx) / halfW;
+        const noise = ((x * 13 + y * 7) % 11) / 11;
+        let col = "#b78d69";
+        if (edge > 0.86) col = "#7a573d";
+        else if (noise > 0.72) col = "#cfa884";
+        else if (noise < 0.22) col = "#946d4e";
+
+        // شريط في المنتصف
+        if (y > 106 && y < 115) {
+          col = (y === 110 || y === 111) ? "#ffd1dc" : "#e86a88";
+        }
+        put(x, y, col, 2);
+      }
     }
 
-    const texture = createTextTexture(CONFIG.phrase, CONFIG.accentHex);
-    const group = new THREE.Group();
-    scene.add(group);
-
-    const items = [];
-    for (let i = 0; i < CONFIG.count; i++) {
-      const mat = new THREE.SpriteMaterial({
-        map: texture,
-        transparent: true,
-        opacity: 0.72 + Math.random() * 0.28,
-        depthWrite: false
-      });
-      const sprite = new THREE.Sprite(mat);
-      const baseScale = 1.45 + Math.random() * 1.1;
-      sprite.scale.set(baseScale * 2.4, baseScale * 0.65, 1);
-
-      // نقطة البداية: كرة متجمعة في الوسط
-      const phi = Math.acos(1 - 2 * ((i + 0.5) / CONFIG.count));
-      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-      const rSphere = 2.6 + Math.random() * 1.8;
-      const startPos = new THREE.Vector3(
-        rSphere * Math.sin(phi) * Math.cos(theta),
-        rSphere * Math.cos(phi),
-        rSphere * Math.sin(phi) * Math.sin(theta)
-      );
-
-      // نقطة الهدف: داخل حجم القلب ثلاثي الأبعاد
-      const t = Math.random() * Math.PI * 2;
-      const layer = Math.pow(Math.random(), 0.45);
-      const targetPos = heartPoint(t, 0.43 * layer);
-      targetPos.z = (Math.random() - 0.5) * 4.2 * Math.sqrt(Math.max(0.15, layer));
-      targetPos.x += (Math.random() - 0.5) * 0.45;
-      targetPos.y += (Math.random() - 0.5) * 0.45;
-
-      sprite.position.copy(startPos);
-      group.add(sprite);
-      items.push({ sprite, startPos, targetPos, phase: Math.random() * Math.PI * 2 });
+    // فيونكة الشريط
+    const bowCenterY = 110;
+    for (let a = 0; a < Math.PI * 2; a += 0.08) {
+      const rx = Math.cos(a) * 11;
+      const ry = Math.sin(a) * 5;
+      put(W / 2 + rx, bowCenterY + ry, "#f2849e", 3);
+      if (Math.abs(rx) < 3) put(W / 2 + rx, bowCenterY + ry, "#ffc2d1", 3);
     }
 
-    setTimeout(() => nameEl.classList.add("show"), 650);
+    // 3) رؤوس التوليب (وردي / مرجاني مع إضاءة)
+    const tulips = [
+      [54, 24], [38, 32], [70, 32], [28, 46], [80, 46],
+      [46, 44], [62, 44], [35, 58], [73, 58], [54, 56],
+      [24, 64], [84, 64], [54, 38]
+    ];
 
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
-      const progress = Math.min(elapsed / CONFIG.introDuration, 1);
-      const ease = 1 - Math.pow(1 - progress, 3);
+    tulips.forEach(([tx, ty], i) => {
+      for (let dy = -13; dy <= 10; dy++) {
+        for (let dx = -11; dx <= 11; dx++) {
+          const nx = dx / 10.5;
+          const ny = dy / 11.5;
+          const cup = nx * nx + ny * ny;
+          const notch = (dy < -7 && Math.abs(dx) < 3) ? 1.3 : 0;
+          if (cup + notch <= 1.05) {
+            let col = "#e85d75";
+            if (dx < -3 && dy < 0) col = "#ff9ebb";
+            else if (dy > 4) col = "#9e2a43";
+            else if ((i + dx + dy) % 7 === 0) col = "#ffd6e0";
+            put(tx + dx, ty + dy, col, 4 + (i % 2));
+          }
+        }
+      }
+    });
 
-      // نبض خفيف للقلب
-      const beat = 1 + Math.sin(elapsed * 2.6) * 0.035;
-      group.scale.setScalar(beat);
+    // ترتيب الرسم من الأسفل للأعلى
+    pixels.sort((a, b) => a.layer - b.layer || b.y - a.y);
 
-      // دوران ناعم يمين ويسار
-      group.rotation.y = Math.sin(elapsed * 0.55) * 0.35;
+    let revealed = 0;
+    const speed = 95; // بيكسل في كل فريم لتأثير التكوّن السريع
 
-      for (const item of items) {
-        item.sprite.position.lerpVectors(item.startPos, item.targetPos, ease);
-        item.sprite.position.z += Math.sin(elapsed * 1.6 + item.phase) * 0.04;
+    function draw() {
+      ctx.fillStyle = "#070709";
+      ctx.fillRect(0, 0, W, H);
+
+      revealed = Math.min(pixels.length, revealed + speed);
+      for (let i = 0; i < revealed; i++) {
+        const p = pixels[i];
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, 1, 1);
       }
 
-      renderer.render(scene, camera);
-    }
-    animate();
+      // جزيئات خفيفة بعد اكتمال الرسم
+      if (revealed >= pixels.length) {
+        for (const s of sparkles) {
+          s.y -= s.vy;
+          if (s.y < 0) { s.y = H; s.x = Math.random() * W; }
+          ctx.fillStyle = `rgba(255, 190, 208, ${s.a})`;
+          ctx.fillRect(Math.round(s.x), Math.round(s.y), s.r, s.r);
+        }
+      }
 
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+      requestAnimationFrame(draw);
+    }
+    draw();
   </script>
 </body>
 </html>
