@@ -1,55 +1,173 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Prestiano | Fried Chicken and Burgers</title>
-<meta name="claude:search" content="Demo website for Prestiano, a fried chicken and burger restaurant in Beni Mazar, Minya. Visitors browse the menu with prices in EGP and order on WhatsApp.">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
-<style>
-:root{box-sizing:border-box;--bg:#fffaf0;--ink:#161b33;--gold:#e9ac1c;--line:#e8dcc0;color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111528;--ink:#f7f0df;--line:#333a5c;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#111528;--ink:#f7f0df;--line:#333a5c;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Cairo,sans-serif}
-header{background:#161b33;color:#fff;text-align:center;padding:40px 16px}
-h1{font:clamp(2.4rem,12vw,4rem)/1.1 Lalezar,sans-serif;color:#e9ac1c;margin:0}
-.wa{display:inline-block;background:#1faa53;color:#08200f;font-weight:700;padding:12px 24px;border-radius:30px;text-decoration:none}
-main{max-width:620px;margin:auto;padding:16px 16px 90px}
-h2{font:1.4rem Lalezar,sans-serif;border-bottom:4px solid var(--gold);padding-bottom:4px;margin:32px 0 4px}
-.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
-.row b{white-space:nowrap}
-.bar{position:fixed;bottom:0;left:0;right:0;text-align:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
-footer{text-align:center;font-size:.85rem;padding:24px 0}
-a{color:inherit}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Heart</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #2b060d 0%, #090306 55%, #020102 100%);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #center-name {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.7);
+      color: #fff5f7;
+      font-size: clamp(2rem, 6vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow:
+        0 0 18px rgba(255, 45, 85, 0.95),
+        0 0 42px rgba(255, 20, 60, 0.65);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1.1s ease, transform 1.2s cubic-bezier(.22,1,.36,1);
+      z-index: 2;
+      user-select: none;
+    }
+    #center-name.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  </style>
 </head>
 <body>
-<header>
-<h1>PRESTIANO</h1>
-<p>Fried chicken and burgers in Beni Mazar</p>
-<a class="wa" href="https://wa.me/201028044520?text=Hello%20Prestiano%2C%20I%20would%20like%20to%20order">Order on WhatsApp</a>
-</header>
-<main>
-<div id="menu"></div>
-<h2>Find us</h2>
-<p>10th of Ramadan Street, next to El Asher Cafe, Beni Mazar, Minya</p>
-<p>Delivery: <a href="tel:01031793778">01031793778</a>, <a href="tel:01132177168">01132177168</a></p>
-<footer>Demo preview. Want this website? WhatsApp 01146119428</footer>
-</main>
-<div class="bar"><a class="wa" href="https://wa.me/201028044520?text=Hello%20Prestiano%2C%20I%20would%20like%20to%20order">Order on WhatsApp</a></div>
-<script>
-const sides='Served with rice, fries, garlic dip, coleslaw and bread';
-const menu=[
-['Broast meals',sides,'2 pieces, Snack Box:120|3 pieces, Dinner Box:175|5 pieces, Premium:290|10 pieces, Royal:560|12 pieces, Royal Family:665|15 pieces, Super Royal Family:830'],
-['Crispy meals',sides,'3 pieces:125|5 pieces:200|10 pieces:380|15 pieces:550'],
-['Beef burgers','','Classic burger:95|Cheeseburger:105|Double cheeseburger:150|PST Big burger:110|Pineapple burger:110'],
-['Chicken sandwiches','','Classic chicken:95|Double crunchy:175|Buffalo chicken:110'],
-['Syrian','','Syrian shawarma:80|Arabic shawarma meal:110|Shawarma fatta:120|Syrian fries:25|Syrian fries with cheese:35'],
-['Crepes','','Fries:50|Crispy chicken:95|Zinger:95|Shawarma:100|Shish:100|Fajita:100|Chicken mix:110|Cheese mix:95|Burger:95'],
-['Rizo','Served with PST sauce','Crispy rizo:90|Zinger rizo:90|Shawarma rizo:95|Shish rizo:95|Fajita rizo:95'],
-['Extras','','Fries:20|Basmati rice:30|PST chicken sauce:20|PST meat sauce:20|Garlic dip:15|Coleslaw:15|Extra mozzarella:15|Ranch or cheddar sauce:20']];
-document.getElementById('menu').innerHTML=menu.map(([t,n,l])=>`<h2>${t}</h2>${n?`<p>${n}</p>`:''}`+l.split('|').map(x=>{const[a,p]=x.split(':');return `<div class="row"><span>${a}</span><b>${p} EGP</b></div>`}).join('')).join('');
-</script>
+  <canvas id="scene"></canvas>
+  <div id="center-name">فريده</div>
+
+  <script type="module">
+    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+    // إعدادات سريعة للتعديل
+    const CONFIG = {
+      name: "فريده",
+      phrase: "I love you",
+      count: 260,
+      accentHex: "#ff2e55",
+      introDuration: 2.2 // ثواني التجميع من كرة إلى قلب
+    };
+
+    const nameEl = document.getElementById("center-name");
+    nameEl.textContent = CONFIG.name;
+
+    const canvas = document.getElementById("scene");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 0, 22);
+
+    function createTextTexture(text, color) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.font = "700 30px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = "#ffe6ec";
+      ctx.fillText(text, c.width / 2, c.height / 2);
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function heartPoint(t, scale = 0.42) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y =
+        13 * Math.cos(t) -
+        5 * Math.cos(2 * t) -
+        2 * Math.cos(3 * t) -
+        Math.cos(4 * t);
+      return new THREE.Vector3(x * scale, y * scale, 0);
+    }
+
+    const texture = createTextTexture(CONFIG.phrase, CONFIG.accentHex);
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const items = [];
+    for (let i = 0; i < CONFIG.count; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.72 + Math.random() * 0.28,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      const baseScale = 1.45 + Math.random() * 1.1;
+      sprite.scale.set(baseScale * 2.4, baseScale * 0.65, 1);
+
+      // نقطة البداية: كرة متجمعة في الوسط
+      const phi = Math.acos(1 - 2 * ((i + 0.5) / CONFIG.count));
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const rSphere = 2.6 + Math.random() * 1.8;
+      const startPos = new THREE.Vector3(
+        rSphere * Math.sin(phi) * Math.cos(theta),
+        rSphere * Math.cos(phi),
+        rSphere * Math.sin(phi) * Math.sin(theta)
+      );
+
+      // نقطة الهدف: داخل حجم القلب ثلاثي الأبعاد
+      const t = Math.random() * Math.PI * 2;
+      const layer = Math.pow(Math.random(), 0.45);
+      const targetPos = heartPoint(t, 0.43 * layer);
+      targetPos.z = (Math.random() - 0.5) * 4.2 * Math.sqrt(Math.max(0.15, layer));
+      targetPos.x += (Math.random() - 0.5) * 0.45;
+      targetPos.y += (Math.random() - 0.5) * 0.45;
+
+      sprite.position.copy(startPos);
+      group.add(sprite);
+      items.push({ sprite, startPos, targetPos, phase: Math.random() * Math.PI * 2 });
+    }
+
+    setTimeout(() => nameEl.classList.add("show"), 650);
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+      const progress = Math.min(elapsed / CONFIG.introDuration, 1);
+      const ease = 1 - Math.pow(1 - progress, 3);
+
+      // نبض خفيف للقلب
+      const beat = 1 + Math.sin(elapsed * 2.6) * 0.035;
+      group.scale.setScalar(beat);
+
+      // دوران ناعم يمين ويسار
+      group.rotation.y = Math.sin(elapsed * 0.55) * 0.35;
+
+      for (const item of items) {
+        item.sprite.position.lerpVectors(item.startPos, item.targetPos, ease);
+        item.sprite.position.z += Math.sin(elapsed * 1.6 + item.phase) * 0.04;
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
 </body>
 </html>
